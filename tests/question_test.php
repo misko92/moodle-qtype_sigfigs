@@ -95,7 +95,10 @@ final class question_test extends \advanced_testcase {
         $this->assertStringContainsString('Divide 9.25 g by 3.7 mL. (a stone)', $start);
         $this->assertStringContainsString('How sig figs work', $start);
         $this->assertStringContainsString('g/mL', $start);
-        $this->assertStringContainsString('2.50 has 3 significant figures, and the answer should have 2 significant figures', $checked);
+        $this->assertStringContainsString(
+            '2.50 has 3 significant figures, and the answer should have 2 significant figures',
+            $checked
+        );
         $this->assertStringContainsString('Here that is 3.7, with 2 significant figures, so the answer is 2.5.', $checked);
         $this->assertStringContainsString('readonly', $finished);
         [, $checked] = $this->render('versions', '20', 1);

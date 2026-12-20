@@ -144,14 +144,16 @@ class qtype_sigfigs_question extends question_graded_automatically {
     }
 
     /**
-     * Fills in {1} to {9} (the numbers of the problem), {keep} (rounding: how many significant figures), {answer}, {unit} and {note}.
+     * Fills in {1} to {9} (the numbers of the problem), {keep} (rounding: how many significant figures),
+     * {answer}, {unit} and {note}.
      *
      * @param string $text
      * @return string
      */
     public function fill_in(string $text): string {
         $p = $this->get_problem();
-        $map = ['{answer}' => $p->format(), '{keep}' => $p->keep, '{unit}' => $this->unit, '{note}' => s($this->get_version()['note'])];
+        $map = ['{answer}' => $p->format(), '{keep}' => $p->keep, '{unit}' => $this->unit,
+            '{note}' => s($this->get_version()['note'])];
         foreach (array_keys($p->numbers) as $i) {
             $map['{' . ($i + 1) . '}'] = $p->shown($i);
         }

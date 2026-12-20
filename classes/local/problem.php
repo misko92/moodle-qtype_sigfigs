@@ -186,7 +186,8 @@ class problem {
      * @return array|null ['value' => exact decimal, 'place' => int, 'sigfigs' => int, 'sci' => bool], or null if not a number
      */
     public static function read(string $text, bool $allowunit = true): ?array {
-        $t = str_replace(['−', '–', '×', '·', '*', 'X', '⁻', ' ', "\u{00a0}"], ['-', '-', 'x', 'x', 'x', 'x', '-', '', ''], trim($text));
+        $from = ['−', '–', '×', '·', '*', 'X', '⁻', ' ', "\u{00a0}"];
+        $t = str_replace($from, ['-', '-', 'x', 'x', 'x', 'x', '-', '', ''], trim($text));
         if (substr_count($t, ',') === 1 && !str_contains($t, '.')) {
             $t = str_replace(',', '.', $t);
         }
@@ -194,7 +195,8 @@ class problem {
             return null;
         }
         [, $sign, $mantissa, $exp, $rest] = $m + [3 => '', 4 => ''];
-        if ($rest !== '' && (!$allowunit || !preg_match('/^[\p{L}°%µ\/]/u', $rest) || preg_match('/^[xe](\d|\^|\(|-|\+|$|10)/i', $rest))) {
+        $unit = $allowunit && preg_match('/^[\p{L}°%µ\/]/u', $rest) && !preg_match('/^[xe](\d|\^|\(|-|\+|$|10)/i', $rest);
+        if ($rest !== '' && !$unit) {
             return null;
         }
         $e = (int)($exp === '' ? 0 : $exp);
@@ -219,8 +221,8 @@ class problem {
      * Marks a typed answer.
      *
      * @param string $text
-     * @return array ['fraction' => float, 'code' => string, 'typed' => array|null]: code is right, toomany, toofew, nopoint, notation,
-     *     truncated, rounding, value or invalid
+     * @return array ['fraction' => float, 'code' => string, 'typed' => array|null]: code is right, toomany,
+     *     toofew, nopoint, notation, truncated, rounding, value or invalid
      */
     public function grade(string $text): array {
         $r = self::read($text);
@@ -229,6 +231,7 @@ class problem {
         }
         $v = $r['value'];
         $same = fn($a, $b) => bccomp($a, $b, self::SCALE) === 0;
+        $offbyone = $same(self::abs(bcsub($v, $this->answer, self::SCALE)), self::pow10($this->place));
         if ($same($v, $this->answer) && $r['place'] === $this->place) {
             $code = 'right';
         } else if (
@@ -243,7 +246,7 @@ class problem {
             $code = 'toofew';
         } else if ($r['place'] === $this->place && $same(self::truncate($this->exact, $this->place), $v)) {
             $code = 'truncated';
-        } else if ($r['place'] === $this->place && $same(self::abs(bcsub($v, $this->answer, self::SCALE)), self::pow10($this->place))) {
+        } else if ($r['place'] === $this->place && $offbyone) {
             $code = 'rounding';
         } else {
             $code = 'value';

@@ -83,7 +83,8 @@ class qtype_sigfigs_renderer extends qtype_with_combined_feedback_renderer {
         $items[] = $this->str('howto_zeros');
         $items[] = $this->str($question->scientific ? 'howto_typing_sci' : 'howto_typing');
         $list = $question->format_text(html_writer::alist($items), FORMAT_HTML, $qa, 'question', 'questiontext', $question->id);
-        return html_writer::tag('details', html_writer::tag('summary', $this->str('howto')) . $list, ['class' => 'qtype_sigfigs_howto']);
+        $summary = html_writer::tag('summary', $this->str('howto'));
+        return html_writer::tag('details', $summary . $list, ['class' => 'qtype_sigfigs_howto']);
     }
 
     /**
@@ -128,8 +129,9 @@ class qtype_sigfigs_renderer extends qtype_with_combined_feedback_renderer {
             $grade = $question->grade_details($response);
             $typed = $grade['typed'];
             $add = $p->kind === problem::ADD;
-            $a = (object)['typed' => s(trim($response['answer'])), 'n' => $this->count($typed['sigfigs']), 'k' => $this->count($p->sigfigs),
-                'place' => $this->place($p->place), 'theirplace' => $this->place($typed['place']), 'answer' => $p->format(),
+            $a = (object)['typed' => s(trim($response['answer'])), 'n' => $this->count($typed['sigfigs']),
+                'k' => $this->count($p->sigfigs), 'place' => $this->place($p->place),
+                'theirplace' => $this->place($typed['place']), 'answer' => $p->format(),
                 'weakest' => $p->shown($p->weakest), 'number' => $p->shown(0)];
             $code = $grade['code'];
             if (in_array($code, ['right', 'toomany', 'toofew'], true)) {

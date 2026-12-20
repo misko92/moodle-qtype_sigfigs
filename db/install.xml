@@ -9,7 +9,7 @@
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Foreign key references question.id."/>
         <FIELD NAME="problems" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="One version per line: 45.6 / 12.3, 12.52 + 349.0 or round 3.8471 to 3, then | note."/>
-        <FIELD NAME="unit" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Unit shown after the answer box; never marked."/>
+        <FIELD NAME="unit" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Unit shown after the answer box; never marked."/>
         <FIELD NAME="scientific" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 = the answer must be in scientific notation."/>
         <FIELD NAME="partialcredit" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 = half marks for the right value with the wrong significant figures."/>
         <FIELD NAME="showhints" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 = show how-to help and explain the rule in the feedback."/>

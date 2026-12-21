@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qtype_sigfigs';
-$plugin->version = 2026122002;
+$plugin->version = 2026122101;
 $plugin->requires = 2026042000; // Moodle 5.2.
 $plugin->supported = [502, 503];
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.1.2';
+$plugin->release = '0.1.3';

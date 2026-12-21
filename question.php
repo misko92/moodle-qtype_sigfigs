@@ -182,20 +182,22 @@ class qtype_sigfigs_question extends question_graded_automatically {
 
     #[\Override]
     public function is_complete_response(array $response) {
-        return trim((string)($response['answer'] ?? '')) !== '';
+        // Something that is not a number is sent back, and is not marked: the adaptive behaviour asks only this.
+        return problem::read((string)($response['answer'] ?? '')) !== null;
     }
 
     #[\Override]
     public function is_gradable_response(array $response) {
-        return $this->is_complete_response($response) && problem::read((string)$response['answer']) !== null;
+        return $this->is_complete_response($response);
     }
 
     #[\Override]
     public function get_validation_error(array $response) {
-        if (!$this->is_complete_response($response)) {
-            return get_string('pleaseanswer', 'qtype_sigfigs');
+        if ($this->is_complete_response($response)) {
+            return '';
         }
-        return $this->is_gradable_response($response) ? '' : get_string('notanumber', 'qtype_sigfigs');
+        $typed = trim((string)($response['answer'] ?? ''));
+        return get_string($typed === '' ? 'pleaseanswer' : 'notanumber', 'qtype_sigfigs');
     }
 
     #[\Override]
@@ -205,7 +207,8 @@ class qtype_sigfigs_question extends question_graded_automatically {
 
     #[\Override]
     public function summarise_response(array $response) {
-        return $this->is_complete_response($response) ? trim($response['answer']) : null;
+        $typed = trim((string)($response['answer'] ?? ''));
+        return $typed === '' ? null : $typed;
     }
 
     /**

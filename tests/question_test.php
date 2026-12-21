@@ -49,9 +49,12 @@ final class question_test extends \advanced_testcase {
         $q->partialcredit = 0;
         $this->assertEquals([0.0, question_state::$gradedwrong], $q->grade_response(['answer' => '2.50']));
         $this->assertFalse($q->is_complete_response(['answer' => ' ']));
-        $this->assertTrue($q->is_complete_response(['answer' => 'two']));
+        $this->assertFalse($q->is_complete_response(['answer' => 'two']));
         $this->assertFalse($q->is_gradable_response(['answer' => 'two']));
-        $this->assertNotEquals('', $q->get_validation_error(['answer' => 'two']));
+        $this->assertStringContainsString('Type a number', $q->get_validation_error(['answer' => 'two']));
+        $this->assertStringContainsString('Please type', $q->get_validation_error(['answer' => '']));
+        $this->assertSame('two', $q->summarise_response(['answer' => 'two']));
+        $this->assertNull($q->summarise_response(['answer' => ' ']));
         $this->assertEquals('2.50', $q->summarise_response(['answer' => ' 2.50 ']));
     }
 
@@ -103,6 +106,23 @@ final class question_test extends \advanced_testcase {
         $this->assertStringContainsString('readonly', $finished);
         [, $checked] = $this->render('versions', '20', 1);
         $this->assertStringContainsString('20 stops at the tens place, and the answer should go to the tenths place', $checked);
+    }
+
+    public function test_something_that_is_not_a_number_is_sent_back(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $quba = \question_engine::make_questions_usage_by_activity('core_question_preview', \context_system::instance());
+        $quba->set_preferred_behaviour('adaptive');
+        $slot = $quba->add_question(test_question_maker::make_question('sigfigs'));
+        $quba->start_question($slot, 1);
+        foreach (['two', '12..3', '2.5.0'] as $typed) {
+            $quba->process_action($slot, ['answer' => $typed, '-submit' => 1]);
+            $this->assertSame(\question_state::$invalid, $quba->get_question_state($slot), $typed);
+            $this->assertStringContainsString('Type a number', $quba->render_question($slot, new \question_display_options()));
+        }
+        // No try was used, so there is no penalty.
+        $quba->process_action($slot, $quba->get_correct_response($slot) + ['-submit' => 1]);
+        $this->assertEqualsWithDelta(1.0, $quba->get_question_fraction($slot), 1e-6);
     }
 
     public function test_versions(): void {
